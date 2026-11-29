@@ -52,6 +52,7 @@ body {
   letter-spacing: -1px;
   background: linear-gradient(135deg, #a78bfa, #38bdf8, #f472b6);
   -webkit-background-clip: text;
+  background-clip: text;
   -webkit-text-fill-color: transparent;
 }
 
