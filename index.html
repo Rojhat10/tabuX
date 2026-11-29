@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TabuX — Parti & Kelime Oyunu</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <div class="app-container">
+    <div class="header">
+      <div class="logo">TabuX</div>
+      <div class="subtitle">Kendi Kurallarınla Yeni Nesil Parti Oyunu</div>
+    </div>
+
+    <!-- 1. AYARLAR & BAŞLANGIÇ EKRANI -->
+    <div id="setup-screen" class="screen active">
+      <div class="section-title">Oyun Modu Seç</div>
+      <div class="mode-grid">
+        <button class="mode-btn selected" data-mode="classic" onclick="selectMode('classic', this)">
+          <span class="icon">🔥</span>
+          <span class="label">Klasik TabuX</span>
+        </button>
+        <button class="mode-btn" data-mode="noforbidden" onclick="selectMode('noforbidden', this)">
+          <span class="icon">⚡</span>
+          <span class="label">Sessiz Tabu</span>
+        </button>
+        <button class="mode-btn" data-mode="charades" onclick="selectMode('charades', this)">
+          <span class="icon">🎬</span>
+          <span class="label">Sessiz Sinema</span>
+        </button>
+      </div>
+
+      <div class="section-title">Takım Sayısı & İsimleri</div>
+      <div class="team-count-row">
+        <button class="count-btn selected" onclick="setTeamCount(2, this)">2 Takım</button>
+        <button class="count-btn" onclick="setTeamCount(3, this)">3 Takım</button>
+        <button class="count-btn" onclick="setTeamCount(4, this)">4 Takım</button>
+        <button class="count-btn" onclick="setTeamCount(5, this)">5 Takım</button>
+      </div>
+      <div id="teams-inputs-container" class="teams-inputs-grid"></div>
+
+      <div class="section-title">Oyun Ayarları</div>
+      <div class="settings-grid">
+        <div class="setting-card" id="forbidden-setting-card">
+          <div class="top">
+            <span>Yasaklı Kelime</span>
+            <span class="val" id="forbidden-val">5</span>
+          </div>
+          <input type="range" id="forbidden-range" min="1" max="10" value="5" oninput="updateRange('forbidden', this.value)" />
+        </div>
+
+        <div class="setting-card" id="joker-setting-card">
+          <div class="top">
+            <span>Joker (Tüm Oyun)</span>
+            <span class="val" id="joker-val">5</span>
+          </div>
+          <input type="range" id="joker-range" min="0" max="25" value="5" oninput="updateRange('joker', this.value)" />
+        </div>
+
+        <div class="setting-card">
+          <div class="top">
+            <span>Pas Hakkı (Tüm Oyun)</span>
+            <span class="val" id="pass-val">5</span>
+          </div>
+          <input type="range" id="pass-range" min="0" max="15" value="5" oninput="updateRange('pass', this.value)" />
+        </div>
+
+        <div class="setting-card">
+          <div class="top">
+            <span>Tur Süresi</span>
+            <span class="val" id="time-val">60 sn</span>
+          </div>
+          <input type="range" id="time-range" min="30" max="180" step="15" value="60" oninput="updateRange('time', this.value)" />
+        </div>
+
+        <div class="setting-card">
+          <div class="top">
+            <span>Hedef Puan</span>
+            <span class="val" id="target-val">30</span>
+          </div>
+          <input type="range" id="target-range" min="10" max="300" step="10" value="30" oninput="updateRange('target', this.value)" />
+        </div>
+
+        <div class="setting-card">
+          <div class="top">
+            <span>Tabu Cezası</span>
+            <span class="val" id="penalty-val">-1</span>
+          </div>
+          <input type="range" id="penalty-range" min="0" max="3" step="1" value="1" oninput="updateRange('penalty', this.value)" />
+        </div>
+      </div>
+
+      <button class="btn-primary" onclick="startGame()">OYUNU BAŞLAT 🚀</button>
+    </div>
+
+    <!-- 2. TUR GEÇİŞ EKRANI -->
+    <div id="turn-screen" class="screen">
+      <div class="turn-box">
+        <div id="turn-scoreboard" class="teams-strip"></div>
+        <h2 id="next-team-title">Sıra: A Takımı</h2>
+        <p id="mode-description">Anlatıcı hazır olduğunda turu başlat!</p>
+        <button class="btn-primary" onclick="beginTurn()">TURU BAŞLAT ⏱️</button>
+      </div>
+    </div>
+
+    <!-- 3. AKTİF OYUN EKRANI -->
+    <div id="game-screen" class="screen">
+      <div id="game-teams-strip" class="teams-strip"></div>
+
+      <div class="active-turn-bar">
+        <div class="active-team-info">
+          <span class="small-label">SIRADAKİ TAKIM</span>
+          <strong id="active-team-name">A Takımı</strong>
+        </div>
+        <div class="timer-badge" id="timer-display">60</div>
+      </div>
+
+      <div class="word-card">
+        <div class="word-card-header">
+          <div class="mode-pill" id="active-mode-badge">KLASİK TABUX</div>
+          <div class="main-word" id="main-word">KAHVE</div>
+        </div>
+        <div id="joker-hint" class="joker-hint">✨ Yasaktan çıkarmak istediğin kelimenin üstüne tıkla!</div>
+        <div id="card-body"></div>
+      </div>
+
+      <div class="controls-grid">
+        <button class="ctrl-btn btn-tabu" id="tabu-btn" onclick="handleTabu()">TABU (-1)</button>
+        <button class="ctrl-btn btn-pass" id="pass-btn" onclick="handlePass()">PAS (5)</button>
+        <button class="ctrl-btn btn-correct" onclick="handleCorrect()">DOĞRU (+1)</button>
+      </div>
+
+      <div class="joker-bar" id="joker-bar">
+        <button class="btn-joker" id="joker-btn" onclick="toggleJokerMode()">
+          🃏 Yasaklı Kelime Çıkar (5)
+        </button>
+      </div>
+    </div>
+
+    <!-- 4. OYUN SONU EKRANI -->
+    <div id="gameover-screen" class="screen">
+      <div class="turn-box">
+        <div style="font-size: 3.5rem; margin-bottom: 10px;">🏆</div>
+        <h2 id="winner-title">Kazanan: A Takımı!</h2>
+        <div id="final-scores-strip" class="teams-strip" style="margin: 18px 0;"></div>
+        <button class="btn-primary" onclick="resetToSetup()">YENİ OYUN KUR 🔄</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="cards.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
